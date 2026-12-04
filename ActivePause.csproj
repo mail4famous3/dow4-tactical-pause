@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <Version>0.4.4</Version>
+    <AssemblyName>ActivePause.BepInEx</AssemblyName>
+    <BepDir Condition="'$(BepDir)'==''">../be793/BepInEx</BepDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BepDir)/core/BepInEx.Core.dll" />
+    <Reference Include="$(BepDir)/core/BepInEx.Unity.IL2CPP.dll" />
+    <Reference Include="$(BepDir)/core/0Harmony.dll" />
+    <Reference Include="$(BepDir)/core/Il2CppInterop.Runtime.dll" />
+    <Reference Include="$(InteropDir)/UnityEngine.IMGUIModule.dll" />
+    <Reference Include="$(InteropDir)/UnityEngine.CoreModule.dll" />
+    <Reference Include="$(InteropDir)/Il2Cppmscorlib.dll" />
+    <Reference Include="$(InteropDir)/Assembly-CSharp.dll" />
+    <Reference Include="$(InteropDir)/KingArt.GameLib.Public.dll" />
+    <Reference Include="$(InteropDir)/KingArt.BattleLib.Public.dll" />
+    <Reference Include="$(InteropDir)/KingArt.CommandStream.Public.dll" />
+
+    <Reference Include="$(InteropDir)/KingArt.Utils.Public.dll" />
+    <Reference Include="$(InteropDir)/KingArt.Vectrics.Public.dll" />
+  </ItemGroup>
+</Project>
+
+
+
+
+
+
