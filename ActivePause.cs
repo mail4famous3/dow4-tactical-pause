@@ -8,7 +8,7 @@ using BepInEx;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
 
-[BepInPlugin("local.dow4.activepause", "Active Pause Probe", "0.4.4")]
+[BepInPlugin("local.dow4.activepause", "Active Pause Probe", "0.4.5")]
 [BepInProcess("DawnOfWar4.exe")]
 public sealed class ActivePause : BasePlugin
 {

@@ -105,7 +105,9 @@ internal static class SelectionPreview
     internal static void EnableOrders(Harmony harmony)
     {
         if (installed) return;
-        Patch(harmony, typeof(Battle), "RequestSelect", nameof(Select));
+        harmony.Patch(AccessTools.Method(typeof(Battle), "RequestSelect"),
+            prefix: new HarmonyMethod(typeof(SelectionPreview), nameof(BeforeSelect)),
+            postfix: new HarmonyMethod(typeof(SelectionPreview), nameof(AfterSelect)));
         Patch(harmony, typeof(Game), "Move", nameof(GameMove));
         Patch(harmony, typeof(Battle), "RequestMove", nameof(Move));
         Patch(harmony, typeof(Battle), "RequestAttackMove", nameof(AttackMove));
@@ -174,23 +176,49 @@ internal static class SelectionPreview
         return true;
     }
 
-    private static bool Select(Battle __instance, SelectMode __0, IdList __1, BattleSlotId __2)
+    private static void BeforeSelect(Battle __instance, out bool __state)
     {
-        if (!Capture(__instance)) return true;
-        CollectDirectOrders();
-        var ids = Copy(__1);
-        QueueSelection(__instance, __0, ids, __2);
-        if (ActivePause.TacticalPause)
+        __state = Capture(__instance);
+        if (__state) CollectDirectOrders();
+    }
+
+    private static void AfterSelect(SelectMode __0, IdList __1, int __result, bool __state)
+    {
+        if (!__state) return;
+        var game = manager._game;
+        var buffer = game.CommandHandler.TryCast<LocalCommandHandler>()?._commandBuffer;
+        var queue = buffer?._commands;
+        if (queue == null) return;
+
+        // Keep the native request ID and preserve the order of all other buffered commands.
+        bool captured = false;
+        int count = queue.Count;
+        for (int i = 0; i < count; i++)
         {
-            var game = manager._game;
-            var operatorId = game.CommandHandler.LocalOperatorId;
-            new SelectAction(operatorId, __0, ids, __2).Execute();
-            var actor = game.BattleView.GetSelectionActor(operatorId);
-            actor.UpdateSelection();
-            refresh = true;
-            Log.LogInfo($"Applied {__0}: operator main {actor._operatorSelection.MainSelection}, view main {actor.MainSelection}.");
+            var command = queue.Dequeue();
+            if (!captured && command.RequestId == __result && command.TryCast<SelectCommand>() != null)
+            {
+                pending.Enqueue((() => buffer._commands.Enqueue(command), true, null));
+                captured = true;
+            }
+            else queue.Enqueue(command);
         }
-        return false;
+        if (!captured || !ActivePause.TacticalPause) return;
+
+        var participants = Battle.BattleParticipantSystem;
+        int operatorId = game.CommandHandler.LocalOperatorId;
+        switch (__0)
+        {
+            case SelectMode.AddEntities: participants.AddEntitiesToSelection(operatorId, __1, __result); break;
+            case SelectMode.RemoveEntity: participants.RemoveEntitiesFromSelection(operatorId, __1, __result); break;
+            case SelectMode.Replace: participants.ReplaceSelection(operatorId, __1, __result); break;
+            case SelectMode.Clear: participants.ClearSelection(operatorId, __result); break;
+            case SelectMode.SetMainSelection:
+                participants.SetMainSelection(operatorId, __1.Count == 0 ? -1 : __1[0], __result);
+                break;
+        }
+        game.BattleView.GetSelectionActor(operatorId).UpdateSelection();
+        refresh = true;
     }
 
     private static void StoreOrder(Action send)

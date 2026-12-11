@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>disable</Nullable>
-    <Version>0.4.4</Version>
+    <Version>0.4.5</Version>
     <AssemblyName>ActivePause.BepInEx</AssemblyName>
     <BepDir Condition="'$(BepDir)'==''">../be793/BepInEx</BepDir>
   </PropertyGroup>

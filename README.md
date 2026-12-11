@@ -1,12 +1,12 @@
 # Tactical Pause for Dawn of War IV
 
-0.4.4 test build for Windows single-player battles. Press F8 to pause, give orders, then press the same key to resume. Orders for different squads can start a few simulation ticks apart.
+0.4.5 beta for Dawn of War IV Windows build 7087.119646 (December 10 patch). Press F8 to pause, give orders, then press the same key to resume. Orders for different squads can start a few simulation ticks apart.
 
 ## Installation
 
 1. Install the [DoW4 BepInEx Pack](https://www.nexusmods.com/warhammer40000dawnofwariv/mods/2) and complete its first launch. The previous release was tested with Be.793 revision 2.
 2. Close the game. Extract the binary ZIP into the inner DawnOfWar4 folder containing DawnOfWar4.exe. The DLL belongs at BepInEx/plugins/ActivePause.BepInEx.dll.
-3. Launch through Steam. Check BepInEx/LogOutput.log for Active Pause Probe 0.4.4.
+3. Launch through Steam. Check BepInEx/LogOutput.log for Active Pause Probe 0.4.5.
 
 ## Settings
 
